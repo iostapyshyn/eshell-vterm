@@ -45,8 +45,12 @@ allowed."
 		(eshell-stringify-list (append (cdr interp)
 					       (cdr args)))))
          (args (mapconcat 'identity args " "))
+    (prog-name (file-name-nondirectory program))
+    (buf-name (if eshell-vterm-full-command-buffer-name
+                  (format "%s %s" prog-name args)
+                prog-name))
 	 (term-buf (generate-new-buffer
-	            (concat "*" (file-name-nondirectory program) "*")))
+	            (concat "*" buf-name "*")))
 	 (eshell-buf (current-buffer))
          (vterm-shell (concat program " " args)))
     (save-current-buffer
@@ -87,6 +91,26 @@ the buffer."
   (if eshell-vterm-mode
       (advice-add #'eshell-exec-visual :override #'eshell-vterm-exec-visual)
     (advice-remove #'eshell-exec-visual #'eshell-vterm-exec-visual)))
+
+(defcustom eshell-vterm-full-command-buffer-name nil
+  "When non-nil, use the full command for the vterm buffer names."
+  :type 'boolean
+  :group 'eshell-vterm)
+
+(defun eshell-vterm-full-command-buffer-name (&optional arg)
+  "Toggle `eshell-vterm-full-command-buffer-name'.
+With no prefix argument, toggle the setting.
+With a positive prefix argument, enable it.
+With a zero or negative prefix argument, disable it."
+  (interactive "P")
+  (setq eshell-vterm-full-command-buffer-name
+        (if (null arg)
+            (not eshell-vterm-full-command-buffer-name)
+          (> (prefix-numeric-value arg) 0)))
+  (when (called-interactively-p 'interactive)
+    (message "eshell-vterm-full-command-buffer-name %s"
+             (if eshell-vterm-full-command-buffer-name "enabled" "disabled")))
+  eshell-vterm-full-command-buffer-name)
 
 (provide 'eshell-vterm)
 ;;; eshell-vterm.el ends here
